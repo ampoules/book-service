@@ -36,11 +36,12 @@ public class BookService {
 
     @Transactional
     public Book save(BookCreateDto dto) {
-        Book book = new Book();
-        book.setTitle(dto.getTitle());
-        book.setAuthor(dto.getAuthor());
-        book.setGenre(dto.getGenre());
-        book.setReadStatus(ReadStatus.NOT_STARTED);
+        Book book = Book.builder()
+                .title(dto.getTitle())
+                .author(dto.getAuthor())
+                .genre(dto.getGenre())
+                .readStatus(ReadStatus.NOT_STARTED)
+                .build();
 
         Book saved = bookRepository.save(book);
         log.debug("Book {} was saved", saved.getTitle());
