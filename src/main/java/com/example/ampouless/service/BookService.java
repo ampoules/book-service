@@ -4,6 +4,7 @@ import com.example.ampouless.dto.BookCreateDto;
 import com.example.ampouless.dto.BookUpdateStatusDto;
 import com.example.ampouless.entity.Book;
 import com.example.ampouless.enums.ReadStatus;
+import com.example.ampouless.exception.BookNotFoundException;
 import com.example.ampouless.repository.BookRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +25,7 @@ public class BookService {
         return bookRepository.findById(bookId)
                 .orElseThrow(() -> {
                     log.warn("Book with id: {} not found", bookId);
-                    return new RuntimeException("Book not found: " + bookId);
+                    return new BookNotFoundException("Book not found: " + bookId);
                 });
     }
 
