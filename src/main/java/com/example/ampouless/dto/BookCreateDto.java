@@ -5,7 +5,7 @@ import lombok.Data;
 @Data
 public class BookCreateDto {
 
-    private Integer title;
+    private String title;
 
     private String author;
 

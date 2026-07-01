@@ -6,20 +6,31 @@ import com.example.ampouless.entity.Book;
 import com.example.ampouless.enums.ReadStatus;
 import com.example.ampouless.repository.BookRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BookService {
 
     private final BookRepository bookRepository;
 
+    @Transactional(readOnly = true)
     public Book findById(Long bookId) {
         return bookRepository.findById(bookId)
-                .orElseThrow(() -> new RuntimeException("Book not found" + bookId));
+                .orElseThrow(() -> {
+                    log.warn("Book with id: {} not found", bookId);
+                    return new RuntimeException("Book not found: " + bookId);
+                });
+    }
+
+    @Transactional(readOnly = true)
+    public List<Book> findAll() {
+        return bookRepository.findAll();
     }
 
     @Transactional
@@ -30,7 +41,9 @@ public class BookService {
         book.setGenre(dto.getGenre());
         book.setReadStatus(ReadStatus.NOT_STARTED);
 
-        return bookRepository.save(book);
+        Book saved = bookRepository.save(book);
+        log.debug("Book {} was saved", saved.getTitle());
+        return saved;
     }
 
     @Transactional
@@ -38,16 +51,13 @@ public class BookService {
         Book bookToUpdate = findById(bookId);
         bookToUpdate.setReadStatus(dto.getStatus());
 
-        return bookRepository.save(bookToUpdate);
-
+        Book updatedBook = bookRepository.save(bookToUpdate);
+        log.debug("Book with id:{} was updated on status {}", bookId, updatedBook.getReadStatus());
+        return updatedBook;
     }
 
     public void delete(Long bookId) {
         bookRepository.deleteById(bookId);
-    }
-
-    @Transactional
-    public List<Book> findAll() {
-        return bookRepository.findAll();
+        log.info("Book with id: {} was deleted", bookId);
     }
 }

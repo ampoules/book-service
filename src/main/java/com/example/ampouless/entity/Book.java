@@ -20,7 +20,8 @@ public class Book {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Integer title;
+    @Column(columnDefinition = "text")
+    private String title;
 
     @Column(nullable = false, columnDefinition = "varchar(128)")
     private String author;
